@@ -1,0 +1,11 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+/cp_debug_bin_*.exe
+/cp_debug_bin_*.app
+/cp_debug_bin_*
+.tools/
+.m2/
+.vscode/
+*.log
+data/
+.DS_Store
