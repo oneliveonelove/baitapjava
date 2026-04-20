@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PBJ Online Judge - AI Powered</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        pre, code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .btn-glow {
+            transition: all 0.3s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            transform: translateY(-2px);
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .submitting .loading-spinner {
+            display: inline-block;
+        }
+        .submitting .btn-text {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-200">
+    <nav class="glass-panel sticky top-0 z-50 px-6 py-4 flex justify-between items-center mb-8 border-b border-white/10">
+        <div class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight">
+            PBJ Judge <span class="text-sm font-medium text-slate-400 align-top">AI</span>
+        </div>
+        <div>
+            <a href="/" class="text-slate-300 hover:text-white transition px-4">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 max-w-6xl pb-20">
+        <main class="grid lg:grid-cols-2 gap-10">
+            <section>
+                <div class="glass-panel p-8 rounded-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <h2 class="text-3xl font-bold mb-6 text-white flex items-center gap-2">
+                        <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Nhap De Bai Bang Text
+                    </h2>
+
+                    <div th:if="${error}" class="bg-red-500/20 text-red-300 border border-red-500/30 p-4 rounded-xl mb-6">
+                        <p th:text="${error}"></p>
+                    </div>
+
+                    <form action="/api/problem/generate" method="post" id="generateForm" enctype="multipart/form-data" onsubmit="this.classList.add('submitting')">
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-slate-400 mb-2">Tieu de bai toan</label>
+                            <input type="text" name="title" required placeholder="Vi du: Day con tang dai nhat"
+                                class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition shadow-inner">
+                        </div>
+                        
+                        <div class="mb-5">
+                            <label class="block text-sm font-medium text-slate-400 mb-2">Upload anh de bai (Tuy chon)</label>
+                            <div class="relative group">
+                                <input type="file" name="images" id="imageInput" multiple accept="image/*"
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                <div class="w-full bg-slate-800/40 border-2 border-dashed border-slate-700 group-hover:border-cyan-500/50 rounded-xl px-4 py-8 text-center transition-all">
+                                    <svg class="w-10 h-10 text-slate-500 group-hover:text-cyan-400 mx-auto mb-3 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    <p class="text-sm text-slate-400 group-hover:text-slate-300">Nhan de chon hoac keo tha nhieu anh vao day</p>
+                                </div>
+                            </div>
+                            <!-- Image Preview Area -->
+                            <div id="imagePreview" class="mt-4 grid grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-slate-400 mb-2">Mo ta de bai bang text (Tuy chon neu da co anh)</label>
+                            <textarea name="description" rows="5" placeholder="Neu co anh, ban co the de trong phan nay. AI se tu dong phan tich anh..."
+                                class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition shadow-inner resize-y font-mono text-sm"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-glow w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center">
+                            <span class="btn-text">Phan Tich Nang Cao & Sinh Testcase Manh</span>
+                            <svg class="loading-spinner animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="loading-spinner">Dang su dung AI phan tich chuyen sau...</span>
+                        </button>
+                    </form>
+
+                    <script>
+                        const imageInput = document.getElementById('imageInput');
+                        const previewArea = document.getElementById('imagePreview');
+                        
+                        imageInput.addEventListener('change', function(e) {
+                            previewArea.innerHTML = '';
+                            const files = Array.from(e.target.files);
+                            
+                            files.forEach((file, index) => {
+                                const reader = new FileReader();
+                                reader.onload = function(event) {
+                                    const container = document.createElement('div');
+                                    container.className = 'relative group aspect-square';
+                                    container.innerHTML = `
+                                        <img src="${event.target.result}" class="w-full h-full object-cover rounded-lg border border-white/10 shadow-lg">
+                                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition rounded-lg flex items-center justify-center">
+                                            <span class="text-[10px] bg-red-500 text-white px-1.5 py-0.5 rounded cursor-pointer" onclick="this.parentElement.parentElement.remove()">Xoa</span>
+                                        </div>
+                                    `;
+                                    previewArea.appendChild(container);
+                                }
+                                reader.readAsDataURL(file);
+                            });
+                        });
+                    </script>
+                </div>
+            </section>
+
+            <section>
+                <div class="glass-panel p-8 rounded-2xl h-full flex flex-col">
+                    <h2 class="text-3xl font-bold mb-6 text-white border-b border-white/10 pb-4">Ngan Hang De Thi</h2>
+
+                    <div class="flex-1 overflow-y-auto pr-2 space-y-4" style="max-height: 600px;">
+                        <div th:if="${#lists.isEmpty(problems)}" class="text-center py-10 text-slate-500">
+                            Chua co bai tap nao. Hay tao moi!
+                        </div>
+
+                        <a th:each="p : ${problems}" th:href="@{'/problem/' + ${p.id}}"
+                           class="block group bg-slate-800/40 hover:bg-slate-700/50 border border-slate-700/50 hover:border-cyan-500/50 rounded-xl p-5 transition-all duration-300">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-lg text-slate-200 group-hover:text-cyan-400 transition" th:text="${p.title}">Problem Title</h3>
+                                <span class="bg-blue-500/20 text-blue-300 text-xs px-2.5 py-1 rounded-full font-mono mt-1 border border-blue-500/20" th:text="'#' + ${p.id}">#1</span>
+                            </div>
+                            <p class="text-sm text-slate-400 line-clamp-2" th:text="${p.description}">Description...</p>
+                            <div class="mt-4 flex gap-4 text-xs font-mono text-slate-500">
+                                <span>Time <span th:text="${p.timeLimit}"></span>ms</span>
+                                <span>Memory <span th:text="${p.memoryLimit}"></span>MB</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

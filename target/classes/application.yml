@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pbj-judge
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:sqlite:./data/pbj-judge.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+
+ai:
+  ollama:
+    base-url: https://ollama.com/api
+    api-key: 8d1b5fcb312b4d7faf3a062b860b6477.eEN0hnmjCh7QeP5yWeITDTsZ
+    model: qwen3-vl:235b-instruct
+    timeout-seconds: 300
+    testcase-think-level: medium
+    code-think-level: low
