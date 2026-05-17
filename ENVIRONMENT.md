@@ -1,58 +1,98 @@
 # Environment Setup
 
-## Runtime requirements
+## Yêu cầu hệ thống
 
-- Java 17+ (`java -version`)
-- Network access to `https://ollama.com/api`
+- **Java 17+** — kiểm tra: `java -version`
+- **Maven 3.9+** — hoặc dùng portable Maven trong `.tools/`
+- **Kết nối Internet** — để gọi AI API (Ollama Cloud hoặc Gemini)
 
-## Current application configuration
+## Cấu hình ứng dụng
 
-- Server port: `8080`
-- Database: SQLite file `./data/pbj-judge.db`
-- AI provider: `Ollama Cloud` only
-- Ollama model: `qwen3-vl:235b-instruct`
-- Ollama endpoint: `https://ollama.com/api/chat`
-- Ollama think levels:
-  - testcase generation: `medium`
-  - auto code generation: `low`
+| Thông số | Giá trị |
+|---|---|
+| Server port | `8080` |
+| Database | SQLite — `./data/pbj-judge.db` |
+| AI provider mặc định | `ollama` (có thể đổi sang `gemini`) |
+| Ollama model | `gpt-oss:20b` |
+| Ollama endpoint | `https://ollama.com/api` |
+| Gemini model | `gemini-2.0-flash` (fallback: `gemini-2.5-flash`) |
+| Think levels | testcase: `high` · code gen: `high` |
 
-## Database setup
+## Cơ sở dữ liệu
 
-Default datasource values are in `src/main/resources/application.yml`:
+Cấu hình nằm trong `src/main/resources/application.yml`:
 
-- URL: `jdbc:sqlite:./data/pbj-judge.db`
-- Driver: `org.sqlite.JDBC`
+```yaml
+spring:
+  datasource:
+    url: jdbc:sqlite:./data/pbj-judge.db?journal_mode=WAL&busy_timeout=30000
+    driver-class-name: org.sqlite.JDBC
+```
 
-The SQLite database file is created automatically when the app starts.
+File SQLite được tạo tự động khi ứng dụng khởi chạy lần đầu.
 
-## Build and run
+## Build và chạy
 
-If Maven is available:
+### Cách 1: Dùng script (khuyên dùng trên macOS)
 
-```powershell
+```bash
+bash dev-server.sh
+```
+
+Script tự tìm JDK 17 và chọn Maven phù hợp.
+
+### Cách 2: Dùng Maven trực tiếp
+
+```bash
 mvn spring-boot:run
 ```
 
-If portable Maven is installed into `.tools`:
+### Cách 3: Build JAR rồi chạy
 
-```powershell
-.\.tools\apache-maven-3.9.9\bin\mvn.cmd spring-boot:run
+```bash
+mvn clean package -DskipTests
+java -jar target/pbj-judge-0.0.1-SNAPSHOT.jar
 ```
 
-Then open:
+Sau đó truy cập: **http://localhost:8080**
 
-```text
-http://localhost:8080
+### Cách 4: Docker
+
+```bash
+docker build -t pbj-judge .
+docker run -p 8080:8080 pbj-judge
 ```
 
-## AI configuration
+## Cấu hình AI
 
-The application no longer supports Gemini or OpenAI. It sends every AI request to Ollama Cloud using the configured bearer token in `application.yml`.
-
-To rotate the API key later, update only:
+### Ollama Cloud (mặc định)
 
 ```yaml
 ai:
+  provider: ollama
   ollama:
-    api-key: <new-key>
+    base-url: https://ollama.com/api
+    api-key: <your-ollama-api-key>
+    model: gpt-oss:20b
+```
+
+### Google Gemini
+
+```yaml
+ai:
+  provider: gemini
+  gemini:
+    api-keys: <comma-separated-api-keys>
+    model: gemini-2.0-flash
+```
+
+### Think profile
+
+Ứng dụng hỗ trợ cấu hình mức "suy nghĩ" của AI:
+
+```yaml
+ai:
+  testcase-think-level: high    # Cho sinh testcase
+  code-think-level: high        # Cho sinh code AC
+  icpc-prompt-augmentation: true
 ```

@@ -1,11 +1,27 @@
 target/
 !.mvn/wrapper/maven-wrapper.jar
-/cp_debug_bin_*.exe
-/cp_debug_bin_*.app
-/cp_debug_bin_*
 .tools/
 .m2/
 .vscode/
 *.log
 data/
 .DS_Store
+
+# Compiled test artifacts
+/cp_debug_bin_*.exe
+/cp_debug_bin_*.app
+/cp_debug_bin_*
+test_main
+*.class
+
+# Leaked Maven repo metadata (should live in .m2 only)
+/com/
+/io/
+/org/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+Thumbs.db

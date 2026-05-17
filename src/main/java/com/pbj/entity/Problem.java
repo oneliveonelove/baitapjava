@@ -41,6 +41,18 @@ public class Problem {
     @Column(columnDefinition = "TEXT")
     private String checkerCode;
 
+    @Column(columnDefinition = "TEXT")
+    private String generatorCode;
+
+    @Column(columnDefinition = "TEXT")
+    private String acCode;
+
+    @Column(columnDefinition = "TEXT")
+    private String waCode;
+
+    @Column(columnDefinition = "TEXT")
+    private String tleCode;
+
     @PrePersist
     public void prePersist() {
         if (createdAt == null) createdAt = LocalDateTime.now();

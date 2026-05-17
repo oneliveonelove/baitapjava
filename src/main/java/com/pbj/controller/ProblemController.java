@@ -3,6 +3,7 @@ package com.pbj.controller;
 import com.pbj.entity.Problem;
 import com.pbj.service.CodeExecutionService;
 import com.pbj.service.ProblemService;
+import com.pbj.service.JobQueueService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,10 +17,12 @@ import java.util.Arrays;
 import java.util.Map;
 
 @Controller
+@CrossOrigin("*")
 @RequiredArgsConstructor
 public class ProblemController {
 
     private final ProblemService problemService;
+    private final JobQueueService jobQueueService;
 
     @GetMapping("/")
     public String index(Model model) {
@@ -43,7 +46,7 @@ public class ProblemController {
         }
     }
 
-    @GetMapping("/problem/{id}")
+    @GetMapping("/problem/{id:\\d+}")
     public String viewProblem(@PathVariable("id") Long id, Model model) {
         Problem problem = problemService.getProblem(id);
         if (problem == null) return "redirect:/";
@@ -53,27 +56,45 @@ public class ProblemController {
         return "problem";
     }
 
+    public static class RunCodeRequest {
+        public Long problemId;
+        public String language;
+        public CodeExecutionService.RunResult expectedStatus;
+        public String sourceCode;
+    }
+
+    public static class GenericRequest {
+        public Long problemId;
+        public String language;
+    }
+
     @PostMapping("/api/problem/run")
-    public String runCode(@RequestParam("problemId") Long problemId,
-                          @RequestParam("language") String language,
-                          @RequestParam("expectedStatus") CodeExecutionService.RunResult expectedStatus,
-                          @RequestParam("sourceCode") String sourceCode,
-                          RedirectAttributes redirectAttributes) {
-        CodeExecutionService.SubmissionResult result = problemService.runCodeForProblem(problemId, sourceCode, language, expectedStatus);
-        if (result != null) {
-            redirectAttributes.addFlashAttribute("runResult", result);
-        } else {
-            redirectAttributes.addFlashAttribute("runResult", new CodeExecutionService.SubmissionResult(CodeExecutionService.RunResult.RE, "Problem not found", 0, 0));
-        }
-        return "redirect:/problem/" + problemId + "#submit_section";
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> runCode(@RequestBody RunCodeRequest req) {
+        String jobId = jobQueueService.createJob("RUN");
+        jobQueueService.updateState(jobId, JobQueueService.JobState.RUNNING);
+
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                CodeExecutionService.SubmissionResult result = problemService.runCodeForProblem(req.problemId, req.sourceCode, req.language, req.expectedStatus);
+                if (result != null) {
+                    jobQueueService.completeJob(jobId, result);
+                } else {
+                    jobQueueService.failJob(jobId, "Problem not found or internal error");
+                }
+            } catch (Exception e) {
+                jobQueueService.failJob(jobId, e.getMessage());
+            }
+        });
+
+        return ResponseEntity.ok(Map.of("jobId", jobId));
     }
 
     @PostMapping("/api/problem/auto-code")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> autoGenerateCode(@RequestParam("problemId") Long problemId,
-                                                                @RequestParam("language") String language) {
+    public ResponseEntity<Map<String, String>> autoGenerateCode(@RequestBody GenericRequest req) {
         try {
-            return ResponseEntity.ok(Map.of("code", problemService.generateAcceptedCode(problemId, language)));
+            return ResponseEntity.ok(Map.of("code", problemService.generateAcceptedCode(req.problemId, req.language)));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
@@ -81,10 +102,9 @@ public class ProblemController {
 
     @PostMapping("/api/problem/auto-code-wa")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> autoGenerateWrongAnswerCode(@RequestParam("problemId") Long problemId,
-                                                                           @RequestParam("language") String language) {
+    public ResponseEntity<Map<String, String>> autoGenerateWrongAnswerCode(@RequestBody GenericRequest req) {
         try {
-            return ResponseEntity.ok(Map.of("code", problemService.generateWrongAnswerCode(problemId, language)));
+            return ResponseEntity.ok(Map.of("code", problemService.generateWrongAnswerCode(req.problemId, req.language)));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
@@ -92,10 +112,9 @@ public class ProblemController {
 
     @PostMapping("/api/problem/auto-code-tle")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> autoGenerateTimeLimitExceededCode(@RequestParam("problemId") Long problemId,
-                                                                                 @RequestParam("language") String language) {
+    public ResponseEntity<Map<String, String>> autoGenerateTimeLimitExceededCode(@RequestBody GenericRequest req) {
         try {
-            return ResponseEntity.ok(Map.of("code", problemService.generateTimeLimitExceededCode(problemId, language)));
+            return ResponseEntity.ok(Map.of("code", problemService.generateTimeLimitExceededCode(req.problemId, req.language)));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
         }
@@ -103,12 +122,29 @@ public class ProblemController {
 
     @PostMapping("/api/problem/regenerate-testcases")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> regenerateTestCases(@RequestParam("problemId") Long problemId) {
-        try {
-            problemService.regenerateTestCases(problemId);
-            return ResponseEntity.ok(Map.of("success", "true"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", e.getMessage()));
+    public ResponseEntity<Map<String, String>> regenerateTestCases(@RequestBody GenericRequest req) {
+        String jobId = jobQueueService.createJob("REGENERATE");
+        jobQueueService.updateState(jobId, JobQueueService.JobState.RUNNING);
+
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                problemService.regenerateTestCases(req.problemId);
+                jobQueueService.completeJob(jobId, "success");
+            } catch (Exception e) {
+                jobQueueService.failJob(jobId, e.getMessage());
+            }
+        });
+
+        return ResponseEntity.ok(Map.of("jobId", jobId));
+    }
+
+    @GetMapping("/api/problem/job-status/{jobId}")
+    @ResponseBody
+    public ResponseEntity<JobQueueService.JobStatus> getJobStatus(@PathVariable("jobId") String jobId) {
+        JobQueueService.JobStatus status = jobQueueService.getStatus(jobId);
+        if (status == null) {
+            return ResponseEntity.notFound().build();
         }
+        return ResponseEntity.ok(status);
     }
 }

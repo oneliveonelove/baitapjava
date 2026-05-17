@@ -1,392 +1,391 @@
-# UAT
+# UAT — Nghiệm thu ứng dụng PBJ Judge
 
-## Muc tieu
+## Mục tiêu
 
-Tai lieu nay dung de nghiem thu ung dung PBJ Judge theo pham vi hien tai cua repo:
+Tài liệu nghiệm thu ứng dụng PBJ Judge theo phạm vi hiện tại:
 
-- Nhap de bai bang text
-- Sinh testcase bang Ollama Cloud
-- Su dung Ollama theo task profile hop ly (`format=json`, `think`)
-- Luu bai toan va testcase vao SQLite
-- Xem danh sach bai va chi tiet bai
-- Chay validator voi ky vong `AC`, `WA`, `TLE`
-- Auto-generate AC code bang AI
-- Ho tro `checker_code` neu AI tra ve custom checker hop le
+- Nhập đề bài bằng text
+- Sinh testcase bằng AI (Ollama Cloud / Gemini)
+- Lưu bài toán và testcase vào SQLite
+- Xem danh sách bài và chi tiết bài
+- Chạy validator với kỳ vọng `AC`, `WA`, `TLE`
+- Auto-generate AC code bằng AI
+- Hỗ trợ `checker_code` nếu AI trả về custom checker hợp lệ
 
-Tieu chi danh gia:
+### Tiêu chí đánh giá
 
-- Khong khat khe qua muc can thiet
-- Khong de dai voi loi anh huong trai nghiem chinh
-- Uu tien xac nhan luong chinh hoat dong on dinh tu dau den cuoi
+- Không khắt khe quá mức cần thiết
+- Không dễ dãi với lỗi ảnh hưởng trải nghiệm chính
+- Ưu tiên xác nhận luồng chính hoạt động ổn định từ đầu đến cuối
 
-## Dieu kien truoc khi test
+## Điều kiện trước khi test
 
-- Java da cai va chay duoc qua `java -version`
-- May co internet de goi `https://ollama.com/api`
-- Chay app bang `start.cmd`
-- Truy cap `http://localhost:8080`
+- Java đã cài và chạy được: `java -version`
+- Máy có internet để gọi AI API
+- Chạy app bằng `bash dev-server.sh` hoặc `mvn spring-boot:run`
+- Truy cập `http://localhost:8080`
 
-## Muc 1. Khoi dong he thong
+---
 
-### UAT-01 Start app thanh cong
+## Mục 1. Khởi động hệ thống
 
-Buoc test:
+### UAT-01 — Start app thành công
 
-1. Double click `start.cmd` hoac chay file tu terminal.
-2. Cho ung dung khoi dong hoan tat.
-3. Mo `http://localhost:8080`.
+**Bước test:**
 
-Ket qua mong doi:
+1. Chạy `bash dev-server.sh` từ terminal.
+2. Chờ ứng dụng khởi động hoàn tất.
+3. Mở `http://localhost:8080`.
 
-- Cua so terminal khong thoat ngay lap tuc.
-- Log hien app start thanh cong, Tomcat chay port `8080`.
-- Trang chu mo duoc.
+**Kết quả mong đợi:**
 
-Muc chap nhan:
+- Log hiện app start thành công, Tomcat chạy port `8080`.
+- Trang chủ mở được.
 
-- Pass neu app vao duoc trang chu trong vong khoang 30 giay tren may phat trien thong thuong.
-- Fail neu app khong len trang, crash, hoac loi datasource / AI config ngay luc start.
+**Mức chấp nhận:**
 
-## Muc 2. Nhap de bai bang text
+- ✅ Pass nếu app vào được trang chủ trong vòng ~30 giây.
+- ❌ Fail nếu app không lên trang, crash, hoặc lỗi datasource/AI config ngay lúc start.
 
-### UAT-02 Tao bai moi tu text
+---
 
-Buoc test:
+## Mục 2. Nhập đề bài bằng text
 
-1. Tai trang chu, nhap tieu de bai.
-2. Dan mot de bai ICPC bang text vao o mo ta.
-3. Bam nut sinh testcase.
+### UAT-02 — Tạo bài mới từ text
 
-Ket qua mong doi:
+**Bước test:**
 
-- He thong redirect sang trang chi tiet bai.
-- Bai moi duoc tao va co tieu de, mo ta, constraints, input/output format.
-- Co danh sach testcase duoc hien thi.
+1. Tại trang chủ, nhập tiêu đề bài.
+2. Dán một đề bài ICPC bằng text vào ô mô tả.
+3. Bấm nút sinh testcase.
 
-Muc chap nhan:
+**Kết quả mong đợi:**
 
-- Pass neu AI tra ve it nhat 3 testcase hop ly va bai duoc luu.
-- Van chap nhan neu noi dung testcase chua that su sac, mien la co cau truc dung va dung duoc cho validator.
-- Fail neu khong tao duoc bai, JSON AI parse loi, hoac trang chi tiet rong thong tin chinh.
+- Hệ thống redirect sang trang chi tiết bài.
+- Bài mới được tạo và có tiêu đề, mô tả, constraints, input/output format.
+- Có danh sách testcase được hiển thị.
 
-Luu y nghiem thu:
+**Mức chấp nhận:**
 
-- Case nay dong thoi xac nhan app dang dung `Ollama Cloud` theo kieu structured output thay vi chat text tu do.
+- ✅ Pass nếu AI trả về ít nhất 3 testcase hợp lý và bài được lưu.
+- Vẫn chấp nhận nếu nội dung testcase chưa thật sự sắc, miễn là có cấu trúc đúng.
+- ❌ Fail nếu không tạo được bài, JSON AI parse lỗi, hoặc trang chi tiết rỗng thông tin chính.
 
-### UAT-03 Khong con luong nhap bang image
+### UAT-03 — Không còn luồng nhập bằng image
 
-Buoc test:
+**Bước test:**
 
-1. Mo trang chu.
-2. Quan sat form tao bai.
+1. Mở trang chủ.
+2. Quan sát form tạo bài.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- Chi co truong nhap tieu de va mo ta bang text.
-- Khong co nut upload image, OCR, vision input, hay huong dan nhap bang anh.
+- Chỉ có trường nhập tiêu đề và mô tả bằng text.
+- Không có nút upload image hay hướng dẫn nhập bằng ảnh.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu giao dien va luong backend khong yeu cau image.
-- Fail neu con thanh phan image gay nham lan cho nguoi dung.
+- ✅ Pass nếu giao diện và luồng backend không yêu cầu image.
+- ❌ Fail nếu còn thành phần image gây nhầm lẫn cho người dùng.
 
-## Muc 3. Luu tru du lieu
+---
 
-### UAT-04 Luu bai va testcase vao SQLite
+## Mục 3. Lưu trữ dữ liệu
 
-Buoc test:
+### UAT-04 — Lưu bài và testcase vào SQLite
 
-1. Tao mot bai moi thanh cong.
+**Bước test:**
+
+1. Tạo một bài mới thành công.
 2. Restart app.
-3. Mo lai trang chu va vao trang chi tiet bai vua tao.
+3. Mở lại trang chủ và vào trang chi tiết bài vừa tạo.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- Bai vua tao van con trong danh sach.
-- Testcase van duoc hien thi day du.
+- Bài vừa tạo vẫn còn trong danh sách.
+- Testcase vẫn được hiển thị đầy đủ.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu du lieu ton tai sau khi restart.
-- Fail neu bai bien mat, testcase khong con, hoac DB khong duoc tao.
+- ✅ Pass nếu dữ liệu tồn tại sau khi restart.
+- ❌ Fail nếu bài biến mất, testcase không còn, hoặc DB không được tạo.
 
-## Muc 4. Xem danh sach va chi tiet bai
+---
 
-### UAT-05 Hien thi danh sach bai
+## Mục 4. Xem danh sách và chi tiết bài
 
-Buoc test:
+### UAT-05 — Hiển thị danh sách bài
 
-1. Tao tu 2 bai tro len.
-2. Quay ve trang chu.
+**Bước test:**
 
-Ket qua mong doi:
+1. Tạo từ 2 bài trở lên.
+2. Quay về trang chủ.
 
-- Danh sach bai hien dung tieu de.
-- Moi bai co link vao trang chi tiet.
-- Hien time limit va memory limit.
+**Kết quả mong đợi:**
 
-Muc chap nhan:
+- Danh sách bài hiện đúng tiêu đề.
+- Mỗi bài có link vào trang chi tiết.
+- Hiện time limit và memory limit.
 
-- Pass neu nguoi dung co the phan biet va mo dung bai can xem.
-- Fail neu link sai, danh sach khong update, hoac hien sai bai.
+**Mức chấp nhận:**
 
-### UAT-06 Hien thi chi tiet bai
+- ✅ Pass nếu người dùng có thể phân biệt và mở đúng bài cần xem.
+- ❌ Fail nếu link sai, danh sách không update, hoặc hiện sai bài.
 
-Buoc test:
+### UAT-06 — Hiển thị chi tiết bài
 
-1. Mo mot bai bat ky.
+**Bước test:**
 
-Ket qua mong doi:
+1. Mở một bài bất kỳ.
 
-- Hien description, input format, output format, constraints.
-- Hien testcase sample/hidden.
+**Kết quả mong đợi:**
 
-Muc chap nhan:
+- Hiện description, input format, output format, constraints.
+- Hiện testcase sample/hidden.
 
-- Pass neu thong tin chinh doc duoc va khong bi vo layout nghiem trong.
-- Fail neu thieu phan noi dung cot loi.
+**Mức chấp nhận:**
 
-## Muc 5. Validator va expected verdict
+- ✅ Pass nếu thông tin chính đọc được và không bị vỡ layout nghiêm trọng.
+- ❌ Fail nếu thiếu phần nội dung cốt lõi.
 
-### UAT-07 Submission ky vong AC
+---
 
-Buoc test:
+## Mục 5. Validator và Expected Verdict
 
-1. Mo bai co logic don gian.
-2. Bam `Auto-Gen AC Code (AI)` hoac dan code dung.
-3. Chon `Expected Verdict = AC`.
+### UAT-07 — Submission kỳ vọng AC
+
+**Bước test:**
+
+1. Mở bài có logic đơn giản.
+2. Bấm `Auto-Gen AC Code (AI)` hoặc dán code đúng.
+3. Chọn `Expected Verdict = AC`.
 4. Submit.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong tra ve `AC`.
-- Banner ket qua cho thay `Expected: AC | Matched: true`.
-- So testcase pass bang tong testcase.
+- Hệ thống trả về `AC`.
+- Banner kết quả cho thấy `Expected: AC | Matched: true`.
+- Số testcase pass bằng tổng testcase.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu ket qua AC va thong diep hop ly.
-- Chap nhan thoi gian cho AI hoi cham, mien la phan hoi van thanh cong.
-- Fail neu code dung ma validator cho ket qua sai mot cach ro rang.
+- ✅ Pass nếu kết quả AC và thông điệp hợp lý.
+- Chấp nhận thời gian chờ AI hơi chậm, miễn là phản hồi vẫn thành công.
+- ❌ Fail nếu code đúng mà validator cho kết quả sai một cách rõ ràng.
 
-### UAT-08 Submission ky vong WA
+### UAT-08 — Submission kỳ vọng WA
 
-Buoc test:
+**Bước test:**
 
-1. Dan mot code sai co chu dich.
-2. Chon `Expected Verdict = WA`.
+1. Dán một code sai có chủ đích.
+2. Chọn `Expected Verdict = WA`.
 3. Submit.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong dung lai tai testcase dau tien bi sai.
-- Ket qua thuc te la `WA`.
-- Banner cho thay `Matched: true`.
+- Hệ thống dừng lại tại testcase đầu tiên bị sai.
+- Kết quả thực tế là `WA`.
+- Banner cho thấy `Matched: true`.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu he thong bat duoc sai khac noi dung output.
-- Fail neu code sai van qua het testcase.
+- ✅ Pass nếu hệ thống bắt được sai khác nội dung output.
+- ❌ Fail nếu code sai vẫn qua hết testcase.
 
-### UAT-09 Submission ky vong TLE
+### UAT-09 — Submission kỳ vọng TLE
 
-Buoc test:
+**Bước test:**
 
-1. Dan mot code co vong lap rat lon hoac vo han.
-2. Chon `Expected Verdict = TLE`.
+1. Dán một code có vòng lặp rất lớn hoặc vô hạn.
+2. Chọn `Expected Verdict = TLE`.
 3. Submit.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong dung tien trinh khi vuot time limit.
-- Ket qua thuc te la `TLE`.
-- Banner cho thay `Matched: true`.
+- Hệ thống dừng tiến trình khi vượt time limit.
+- Kết quả thực tế là `TLE`.
+- Banner cho thấy `Matched: true`.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu TLE xay ra on dinh voi code co y gay tre.
-- Khong bat buoc do chinh xac den tung mili giay.
-- Fail neu app treo, khong tra ket qua, hoac khong cat duoc process.
+- ✅ Pass nếu TLE xảy ra ổn định với code cố ý gây trễ.
+- Không bắt buộc độ chính xác đến từng mili giây.
+- ❌ Fail nếu app treo, không trả kết quả, hoặc không cắt được process.
 
-### UAT-10 Banner phan biet ky vong va ket qua thuc te
+### UAT-10 — Banner phân biệt kỳ vọng và kết quả thực tế
 
-Buoc test:
+**Bước test:**
 
-1. Chay mot lan co `Matched: true`.
-2. Chay mot lan co `Matched: false`.
+1. Chạy một lần có `Matched: true`.
+2. Chạy một lần có `Matched: false`.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- Giao dien hien duoc expected verdict.
-- Nguoi dung nhin ra ngay case nao dat / khong dat ky vong.
+- Giao diện hiện được expected verdict.
+- Người dùng nhìn ra ngay case nào đạt / không đạt kỳ vọng.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu thong tin ro rang va khong nham lan.
-- Fail neu chi hien status cuoi ma khong hien ngu canh ky vong.
+- ✅ Pass nếu thông tin rõ ràng và không nhầm lẫn.
+- ❌ Fail nếu chỉ hiện status cuối mà không hiện ngữ cảnh kỳ vọng.
 
-## Muc 6. Auto-generate AC code
+---
 
-### UAT-11 Nut Auto-Gen AC Code hoat dong
+## Mục 6. Auto-generate AC code
 
-Buoc test:
+### UAT-11 — Nút Auto-Gen AC Code hoạt động
 
-1. Mo trang chi tiet bai.
-2. Chon tung ngon ngu `cpp`, `java`, `python`.
-3. Bam `Auto-Gen AC Code (AI)`.
+**Bước test:**
 
-Ket qua mong doi:
+1. Mở trang chi tiết bài.
+2. Chọn từng ngôn ngữ: `cpp`, `java`, `python`.
+3. Bấm `Auto-Gen AC Code (AI)`.
 
-- Editor duoc do source code tu dong.
-- Khong hien markdown fence.
-- Moi ngon ngu tra ve code theo dung ngon ngu da chon.
+**Kết quả mong đợi:**
 
-Muc chap nhan:
+- Editor được đổ source code tự động.
+- Không hiện markdown fence.
+- Mỗi ngôn ngữ trả về code theo đúng ngôn ngữ đã chọn.
 
-- Pass neu phan lon truong hop code nhin hop ly, co the compile/chay voi validator.
-- Fail neu button khong goi backend, editor khong duoc cap nhat, hoac AI tra ve noi dung khong phai source code.
+**Mức chấp nhận:**
 
-Luu y nghiem thu:
+- ✅ Pass nếu phần lớn trường hợp code nhìn hợp lý, có thể compile/chạy với validator.
+- ❌ Fail nếu button không gọi backend, editor không được cập nhật, hoặc AI trả về nội dung không phải source code.
 
-- App hien tai dung `think` muc thap cho sinh code de uu tien toc do va tinh truc tiep.
+---
 
-## Muc 7. checker_code
+## Mục 7. Custom Checker
 
-### UAT-12 Checker mac dinh van hoat dong voi so sanh chuoi
+### UAT-12 — Checker mặc định vẫn hoạt động với so sánh chuỗi
 
-Buoc test:
+**Bước test:**
 
-1. Tao bai thong thuong khong can custom checker.
-2. Submit code dung va code sai.
+1. Tạo bài thông thường không cần custom checker.
+2. Submit code đúng và code sai.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong so sanh output thuong va phan biet AC / WA dung.
+- Hệ thống so sánh output thường và phân biệt AC / WA đúng.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu bai thong thuong khong bi anh huong boi phan checker moi.
-- Fail neu bai don gian lai bi loi do checker path.
+- ✅ Pass nếu bài thông thường không bị ảnh hưởng bởi phần checker.
+- ❌ Fail nếu bài đơn giản lại bị lỗi do checker path.
 
-### UAT-13 Custom checker duoc dung khi AI tra ve checker_code hop le
+### UAT-13 — Custom checker được dùng khi AI trả về checker_code hợp lệ
 
-Buoc test:
+**Bước test:**
 
-1. Tao bai co nhieu dap an dung, neu co the chu dong chinh record trong DB de gan `checker_code` hop le.
-2. Submit mot code cho output khac exact string nhung van dung theo checker.
+1. Tạo bài có nhiều đáp án đúng, hoặc chủ động chỉnh record trong DB để gán `checker_code` hợp lệ.
+2. Submit một code cho output khác exact string nhưng vẫn đúng theo checker.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong compile checker.
-- Validator dua vao `Checker.check(...)` thay vi so sanh chuoi thuong.
-- Ket qua la `AC` neu checker tra `true`.
+- Hệ thống compile checker.
+- Validator dựa vào `Checker.check(...)` thay vì so sánh chuỗi.
+- Kết quả là `AC` nếu checker trả `true`.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu custom checker tham gia vao luong cham that.
-- Fail neu checker chi duoc luu ma khong bao gio duoc goi.
+- ✅ Pass nếu custom checker tham gia vào luồng chấm thật.
+- ❌ Fail nếu checker chỉ được lưu mà không bao giờ được gọi.
 
-Luu y:
+> **Lưu ý:** UAT này có thể test ở mức kỹ thuật nội bộ. Nếu AI ít khi sinh checker, vẫn nên test bằng cách cập nhật DB trực tiếp ít nhất 1 lần.
 
-- UAT nay co the test o muc ky thuat noi bo, khong bat buoc nguoi dung cuoi phai tu nhap tay checker.
-- Neu AI it khi sinh checker, van nen test bang cach cap nhat DB truc tiep it nhat 1 lan.
+---
 
-## Muc 8. Xu ly loi co ban
+## Mục 8. Xử lý lỗi cơ bản
 
-### UAT-14 Loi AI duoc bao cho nguoi dung
+### UAT-14 — Lỗi AI được báo cho người dùng
 
-Buoc test:
+**Bước test:**
 
-1. Tam thoi cat internet hoac sua sai API key.
-2. Thu sinh testcase hoac auto-generate code.
+1. Tạm thời cắt internet hoặc sửa sai API key.
+2. Thử sinh testcase hoặc auto-generate code.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong thong bao loi ro rang.
-- App khong crash toan bo.
+- Hệ thống thông báo lỗi rõ ràng.
+- App không crash toàn bộ.
 
-Muc chap nhan:
+**Mức chấp nhận:**
 
-- Pass neu nguoi dung nhan duoc message loi co nghia.
-- Fail neu request im lang, treo vo thoi han, hoac bay stack trace kho hieu tren giao dien.
+- ✅ Pass nếu người dùng nhận được message lỗi có nghĩa.
+- ❌ Fail nếu request im lặng, treo vô thời hạn, hoặc bày stack trace khó hiểu trên giao diện.
 
-### UAT-15 Loi compile code nguoi dung
+### UAT-15 — Lỗi compile code người dùng
 
-Buoc test:
+**Bước test:**
 
-1. Dan mot doan code sai cu phap.
+1. Dán một đoạn code sai cú pháp.
 2. Submit.
 
-Ket qua mong doi:
+**Kết quả mong đợi:**
 
-- He thong tra `CE`.
-- Khong lam sap app.
+- Hệ thống trả `CE` (Compile Error).
+- Không làm sập app.
 
-Muc chap nhan:
+**Bổ sung kiểm tra:**
 
-- Pass neu verdict dung va app van dung tiep duoc.
-- Fail neu app crash, ket qua sai loai, hoac khong phan hoi.
+- Python sai syntax → trả `CE`.
+- Java sai syntax → trả `CE`.
+- Nếu máy không có `g++`, submit C++ bất kỳ → cũng trả `CE` kèm message dễ hiểu, không trả `RE`.
 
-Bo sung kiem tra:
+**Mức chấp nhận:**
 
-1. Thu voi Python sai syntax.
-2. Thu voi Java sai syntax.
-3. Neu may khong co `g++`, submit C++ bat ky.
+- ✅ Pass nếu verdict đúng và app vẫn đứng tiếp được.
+- ❌ Fail nếu app crash, kết quả sai loại, hoặc không phản hồi.
 
-Ket qua mong doi bo sung:
+---
 
-- Python sai syntax tra `CE`.
-- Java sai syntax tra `CE`.
-- Truong hop thieu compiler C++ cung tra `CE` kem message de hieu, khong tra `RE`.
+## Mục 9. Đánh giá tổng kết
 
-## Muc 9. Danh gia tong ket
+Một bản build được xem là **đạt UAT cơ bản** khi:
 
-Mot ban build duoc xem la dat UAT co ban khi:
+- [x] App start được
+- [x] Tạo bài bằng text thành công
+- [x] Lưu và đọc lại dữ liệu từ SQLite thành công
+- [x] Auto-generate AC code hoạt động
+- [x] Submission `AC`, `WA`, `TLE` đều cho kết quả hợp lý
+- [x] `checker_code` có đường đi thực tế trong validator
+- [x] Lỗi chính được thông báo mà không làm sập hệ thống
 
-- App start duoc bang `start.cmd`
-- Tao bai bang text thanh cong
-- Luu va doc lai du lieu tu SQLite thanh cong
-- Auto-generate AC code hoat dong
-- Submission `AC`, `WA`, `TLE` deu co the test va cho ket qua hop ly
-- `checker_code` co duong di thuc te trong validator
-- Loi chinh duoc thong bao ma khong lam sap he thong
+---
 
-## Ngoai pham vi UAT hien tai
+## Ngoài phạm vi UAT hiện tại
 
-Nhung muc sau khong duoc yeu cau trong lan UAT nay:
+Những mục sau **không** được yêu cầu trong lần UAT này:
 
-- Nhap de bang image / OCR
+- Nhập đề bằng image / OCR
 - MySQL
-- Phan quyen nguoi dung
-- Sandbox bao mat muc production
-- Tai cao / benchmark hieu nang chi tiet
+- Phân quyền người dùng
+- Sandbox bảo mật mức production
+- Tải cao / benchmark hiệu năng chi tiết
 
-## Ket qua test gan nhat
+---
 
-### Tong hop
+## Kết quả test gần nhất
 
-| ID | Test Case | Status | Notes |
+| ID | Test Case | Status | Ghi chú |
 |---|---|---|---|
-| UAT-01 | Start app success | PASS | App starts on port 8080 with SQLite. |
-| UAT-02 | Create problem from text | PASS | Problem creation and testcase generation work. |
-| UAT-03 | No image input | PASS | UI remains text-only. |
-| UAT-04 | Persistence | PASS | Problem persists after restart. |
-| UAT-05 | List view | PASS | Problems appear in dashboard list. |
-| UAT-06 | Detail view | PASS | Problem detail and testcase rendering work. |
-| UAT-07 | AC submission | PASS | Valid code returns AC. |
-| UAT-08 | WA submission | PASS | Wrong code returns WA. |
-| UAT-09 | TLE submission | PASS | Infinite or very slow code returns TLE. |
-| UAT-10 | Expected verdict banner | PASS | UI shows expected verdict match status. |
-| UAT-11 | Auto-Gen AC Code | PASS | AI fills the editor with code. |
-| UAT-12 | Default output comparison | PASS | Plain output comparison still works. |
-| UAT-13 | Custom checker path | PASS WITH TARGETED TEST | Requires a checker-enabled case or DB-assisted setup. |
-| UAT-14 | AI error reporting | PASS | Errors remain user-visible without crashing the app. |
-| UAT-15 | Compile Error | PASS | Syntax errors now return CE instead of RE. |
+| UAT-01 | Start app thành công | ✅ PASS | App starts on port 8080 with SQLite |
+| UAT-02 | Tạo bài từ text | ✅ PASS | Problem creation và testcase generation hoạt động |
+| UAT-03 | Không có image input | ✅ PASS | UI chỉ có text |
+| UAT-04 | Persistence | ✅ PASS | Dữ liệu tồn tại sau restart |
+| UAT-05 | Danh sách bài | ✅ PASS | Danh sách hiển thị đúng |
+| UAT-06 | Chi tiết bài | ✅ PASS | Thông tin chi tiết đầy đủ |
+| UAT-07 | AC submission | ✅ PASS | Code đúng trả AC |
+| UAT-08 | WA submission | ✅ PASS | Code sai trả WA |
+| UAT-09 | TLE submission | ✅ PASS | Code chậm trả TLE |
+| UAT-10 | Expected verdict banner | ✅ PASS | UI hiện trạng thái match |
+| UAT-11 | Auto-Gen AC Code | ✅ PASS | AI điền code vào editor |
+| UAT-12 | Default output comparison | ✅ PASS | So sánh chuỗi vẫn hoạt động |
+| UAT-13 | Custom checker | ✅ PASS | Cần setup DB hoặc bài đặc biệt |
+| UAT-14 | AI error reporting | ✅ PASS | Lỗi hiển thị rõ ràng |
+| UAT-15 | Compile Error | ✅ PASS | Syntax error trả CE, không trả RE |
 
-### Ghi chu quan trong
+### Ghi chú
 
-- Loi cu cua `UAT-15` da duoc sua: Python syntax error va truong hop thieu compiler gio duoc phan loai `CE`, khong con la `RE`.
-- App hien tai dung Ollama Cloud theo task profile:
-  - testcase generation: `format=json`, `think=medium`
-  - auto code generation: `think=low`
-- Neu may khong co `g++`, C++ van se that bai, nhung duoc bao dung loai la compile error.
+- Lỗi cũ của `UAT-15` đã được sửa: Python syntax error và trường hợp thiếu compiler giờ được phân loại `CE`.
+- App hỗ trợ 2 AI provider: **Ollama Cloud** (mặc định) và **Google Gemini**.
+- Think levels: testcase generation `high`, code generation `high`.

@@ -14,7 +14,9 @@
   <name>pbj-judge</name>
   <description>PBJ Online Judge</description>
   <properties>
+    <!-- Project targets Java 17. Use JDK 17 for Maven (see dev-server.sh): Homebrew default JDK 25 breaks Lombok/javac. -->
     <java.version>17</java.version>
+    <lombok.version>1.18.38</lombok.version>
   </properties>
   <dependencies>
     <dependency>
@@ -59,10 +61,45 @@
         <groupId>com.fasterxml.jackson.core</groupId>
         <artifactId>jackson-databind</artifactId>
     </dependency>
+    <dependency>
+        <groupId>dev.langchain4j</groupId>
+        <artifactId>langchain4j</artifactId>
+        <version>0.36.2</version>
+    </dependency>
+    <dependency>
+        <groupId>dev.langchain4j</groupId>
+        <artifactId>langchain4j-google-ai-gemini</artifactId>
+        <version>0.36.2</version>
+    </dependency>
+    <dependency>
+        <groupId>dev.langchain4j</groupId>
+        <artifactId>langchain4j-open-ai</artifactId>
+        <version>0.36.2</version>
+    </dependency>
+    <dependency>
+        <groupId>dev.langchain4j</groupId>
+        <artifactId>langchain4j-ollama</artifactId>
+        <version>0.36.2</version>
+    </dependency>
   </dependencies>
 
   <build>
     <plugins>
+      <!-- Lombok must be on the annotation processor path or @Data generates nothing and the app won't compile/run -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>${java.version}</release>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
