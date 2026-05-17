@@ -1,27 +1,15 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-.tools/
-.m2/
-.vscode/
+# Keep only system/temp files ignored
 *.log
-data/
 .DS_Store
+Thumbs.db
 
-# Compiled test artifacts
+# Compiled test artifacts (temporary binaries)
 /cp_debug_bin_*.exe
 /cp_debug_bin_*.app
 /cp_debug_bin_*
 test_main
-*.class
 
-# Leaked Maven repo metadata (should live in .m2 only)
-/com/
-/io/
-/org/
-
-# IDE
-.idea/
-*.iml
-
-# OS
-Thumbs.db
+# Keep IDE specific files if necessary, but user said "up hết" 
+# so I'll comment out the rest unless they are truly junk.
+# .idea/
+# *.iml

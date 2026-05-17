@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pbj-judge
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:sqlite:./data/pbj-judge.db?journal_mode=WAL&busy_timeout=30000
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+
+ai:
+  # "gemini" or "ollama" — which AI provider to use
+  provider: ollama
+  gemini:
+    api-keys: AIzaSyBl1sUEqmTnUK_S94GgZNYCo_gEHiLEdvs,AIzaSyA6QIZHw4jXVtOVmGlEx0m154RLueC_mLg,AIzaSyCr9yZaJCB1acJDXR8RbZmkHMa7SsqkMqs,AIzaSyCCWHCS4jLXd6tuCgNf9bOHHFy8JvVRg6I,AIzaSyAxQXXHVvz7aJdPpOLrh0SVfWVSluAdqKA,AIzaSyAmMETdtyiqX6NVqn0HcalpRtWQelJAThQ
+    model: gemini-2.0-flash
+    fallback-model: gemini-2.5-flash
+    timeout-seconds: 300
+  ollama:
+    base-url: https://ollama.com/api
+    api-key: bc050e5611694e03b0485be5eb549c2f.Nl3XTreT3Hx70vLohGib0DU1
+    model: gpt-oss:20b
+    vision-model: llama3.2:latest
+    timeout-seconds: 600
+  # Common settings (apply to both providers)
+  think-profile: icpc-deep
+  testcase-think-level: high
+  code-think-level: high
+  icpc-prompt-augmentation: true
+  max-predict-tokens: 1024
+  golden-verify-threads: 4
+
