@@ -76,4 +76,13 @@ docker run -p 8080:8080 pbj-judge
 - `bits/`: Thư viện `stdc++.h` hỗ trợ compile C++.
 
 ---
+## 👥 Bảng phân công nhiệm vụ dự án
+
+| STT | Thành viên | Nhiệm vụ đảm nhận |
+| :-- | :--- | :--- |
+| 1 | **Võ Quang Duy** | • Thiết kế kiến trúc hệ thống và cơ sở dữ liệu (SQLite, Hibernate).<br>• Phát triển Core Backend (Spring Boot, Controller, Service).<br>• Tích hợp framework AI cốt lõi (Ollama, Gemini API).<br>• Thiết kế và lập trình giao diện Frontend (Thymeleaf, HTML/CSS).<br>• Xây dựng pipeline sinh Testcase đa dạng (Adversarial testcase generation).<br>• Quản lý tiến độ dự án, viết tài liệu mô tả (ENVIRONMENT.md) và UAT. Hỗ trợ viết báo cáo. |
+| 2 | **Đào Vinh Quang** | • Xây dựng môi trường thực thi, chấm điểm (Runner) cho ngôn ngữ Python.<br>• Xây dựng môi trường thực thi, chấm điểm (Runner) cho ngôn ngữ Java.<br>• Nghiên cứu, tinh chỉnh Prompt (Prompt Engineering) cho AI để tự động generate code giải thuật chuẩn xác cho hai ngôn ngữ Python và Java.<br>• Xử lý lỗi biên dịch (Compilation error) và Runtime error đặc thù của Python/Java.<br>• Viết báo cáo. |
+| 3 | **Lê Đình Huy** | • Xây dựng môi trường thực thi, chấm điểm (Runner) cho ngôn ngữ C++.<br>• Xây dựng luồng chạy Testcase (Thực thi Golden Code và so khớp kết quả).<br>• Quản lý cấu hình, viết script khởi động (dev-server.sh) và tích hợp Docker.<br>• Kiểm thử hệ thống (Testing), fix bug tổng hợp và hỗ trợ viết báo cáo. |
+
+---
 Phát triển bởi team PBJ.
